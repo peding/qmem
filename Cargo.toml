@@ -1,0 +1,13 @@
+[package]
+name = "qmem"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+libc = { version = "0.2.183", default-features = false }
+windows-sys = { version = "0.61.2", features = ["Win32_System_Diagnostics_Debug_Extensions", "Wdk_System_Threading", "Win32_System_Threading", "Wdk_Storage_FileSystem", "Win32_Storage_FileSystem", "Win32_Security", "Wdk_Foundation", "Win32_System_SystemServices", "Win32_System_SystemInformation", "Win32_System_Diagnostics_Debug", "Win32_System_WindowsProgramming", "Wdk_System_SystemServices", "Win32_System_Kernel"], default-features = false }
+gdb = { version = "0.1.0", path = "./gdb", default-features = false }
+log = { version = "0.4.29", default-features = false }
+
+[dev-dependencies]
+env_logger = { version = "0.11.9", default-features = false }
