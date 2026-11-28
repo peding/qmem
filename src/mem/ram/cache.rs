@@ -260,6 +260,10 @@ impl<R: Ram, const B: usize, const S: usize> Ram for CacheRam<R, B, S> {
         self.ram.size()
     }
 
+    fn set_map_list(&mut self, map_list: MappingList) {
+        self.ram.set_map_list(map_list);
+    }
+
     fn get_map_list(&self) -> &MappingList {
         self.ram.get_map_list()
     }

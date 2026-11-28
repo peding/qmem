@@ -13,6 +13,10 @@ impl<R: RamReader> Ram for Mmu<'_, R> {
     fn size(&self) -> u64 {
         u64::MAX
     }
+    
+    fn set_map_list(&mut self, _map_list: crate::mem::mapping::MappingList) {
+        unreachable!("unused");
+    }
 
     fn get_map_list(&self) -> &crate::mem::mapping::MappingList {
         unreachable!("unused");

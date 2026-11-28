@@ -16,6 +16,8 @@ All examples takes `vm` argument that specifies which and how to access the VM m
 - shm path
 - GDB address (not recommended)
 
+If qemu is executed with q35 (i.e. `-machine q35`), specify environment variable `QMEM_MAP=q35` to tell qmem to use q35 memory layout. This is not necessary if guest name or PID is used to specify the VM to access as it will automatically detect it from qemu command line.
+
 #### Guest name
 
 If you use libvirt to run QEMU, or has `-name guest=<vm-name>` in the QEMU command line, you can specify the name of the VM to access.
@@ -58,7 +60,7 @@ cd pdb-client
 cargo run --examples client -- E6426A07C26E66F8EB8594621A7B273B1 ntkrnlmp.pdb
 ```
 
-If done correctly, it will download pdb from Microsoft symbol server and store it in parent folder under `.data/<name>.pdb/<guid>/<name>.pdb`, and generate parsed output as `<name>.conf` under the same folder.
+If done correctly, it will download pdb from Microsoft symbol server and store it in parent folder under `.data/<name>.pdb/<guid>/<name>.pdb`, and generate parsed output as `<name>.conf` under the same folder. The symbol folder that qmem and pdb-client uses to load/store can be changed with `QMEM_DATA_DIR` environment variable.
 
 #### process
 

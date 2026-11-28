@@ -5,11 +5,15 @@ pub mod gdb;
 pub mod cache;
 pub mod dummy;
 
+#[cfg(feature = "qvm")]
+pub mod qvm;
+
 use crate::mem::{addr::PhysAddr, error::MemError, mapping::MappingList};
 
 
 pub trait Ram {
     fn size(&self) -> u64;
+    fn set_map_list(&mut self, map_list: MappingList);
     fn get_map_list(&self) -> &MappingList;
 
     fn is_valid(&self, addr: PhysAddr, size: u64) -> bool {

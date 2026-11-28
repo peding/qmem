@@ -25,6 +25,10 @@ impl<T> Ram for NestedRam<T> {
         self.size
     }
 
+    fn set_map_list(&mut self, map_list: MappingList) {
+        self.map_list = map_list;
+    }
+
     fn get_map_list(&self) -> &MappingList {
         &self.map_list
     }

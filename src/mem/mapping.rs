@@ -1,4 +1,4 @@
-use std::cmp::Ordering;
+use std::{cmp::Ordering, env};
 
 use super::addr::PhysAddr;
 
@@ -92,11 +92,24 @@ impl MappingList {
 
         MappingList::new(mappings)
     }
+
+    pub fn get_mappings_q35() -> Self {
+        MappingList::new(vec![Mapping::new(0x100000000, 0x207fffffff, 0x80000000)])
+    }
+
+    pub fn get_mappings_i440fx() -> Self {
+        MappingList::new(vec![Mapping::new(0x100000000, 0x207fffffff, 0xc0000000)])
+    }
 }
 
 impl Default for MappingList {
     fn default() -> Self {
-        MappingList::new(vec![Mapping::new(0x100000000, 0x207fffffff, 0x80000000)])
+        match env::var("QMEM_MAP").as_deref() {
+            Ok("q35") => Self::get_mappings_q35(),
+            Ok("i440fx") => Self::get_mappings_i440fx(),
+            Err(env::VarError::NotPresent) => Self::get_mappings_i440fx(),
+            Ok(_)|Err(env::VarError::NotUnicode(_)) => panic!("unexpected value for env variable QMEM_MAP"),
+        }
     }
 }
 

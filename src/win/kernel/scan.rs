@@ -1,10 +1,11 @@
 use log::info;
 
-use crate::{mem::{addr::{PhysAddr, VirtAddr}, page::mmu::Mmu, ram::RamReader}, win::error::WinError};
+use crate::{mem::{addr::{PhysAddr, VirtAddr}, page::{PageTableEntry, mmu::Mmu}, ram::RamReader}, win::error::WinError};
 
 
-pub fn scan_dtb(ram: &impl RamReader) -> Result<(PhysAddr, VirtAddr), WinError> {
-    scan_low_stub(ram)
+pub fn scan_dtb(ram: &impl RamReader) -> Result<(PhysAddr, Option<VirtAddr>), WinError> {
+    scan_low_stub(ram).map(|(dtb, kernel_addr)| (dtb, Some(kernel_addr)))
+        .or_else(|| scan_pml4(ram).map(|dtb| (dtb, None)))
         .ok_or(WinError::ScanFailed)
 }
 
@@ -42,6 +43,20 @@ pub fn scan_low_stub(ram: &impl RamReader) -> Option<(PhysAddr, VirtAddr)> {
         let entry_point = ram.get_u64(addr + 0x90 + 0xf0 + 0xf8).ok()?;
 
         return Some((dtb, entry_point));
+    }
+
+    None
+}
+
+pub fn scan_pml4(ram: &impl RamReader) -> Option<PhysAddr> {
+    info!("scan for pml4 in 2mb memory range");
+    for addr in (0..0x200000).step_by(0x1000).rev().map(|addr| addr as u64) {
+        for i in 256..512 {
+            let entry = PageTableEntry::new(ram.get_u64(addr + i * 8).ok()?);
+            if entry.addr() == addr && entry.writable() && entry.present() && entry.execute_disable() {
+                return Some(addr)
+            }
+        }
     }
 
     None

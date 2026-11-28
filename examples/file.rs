@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>{
     let data = if let Some((vm, src_path)) = src.split_once(',') {
         let src_path = &format!("\\??\\{src_path}");
 
-        let (ram, _) = QemuProcess::find_vm(vm, Default::default()).unwrap_or_else(|err| {
+        let (ram, _) = QemuProcess::find_vm(vm).unwrap_or_else(|err| {
             eprintln!("error: failed to find vm '{vm}': {err}");
             std::process::exit(1);
         });
@@ -42,7 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>{
     if let Some((vm, dest_path)) = dest.split_once(',') {
         let dest_path = &format!("\\??\\{dest_path}");
 
-        let (ram, _) = QemuProcess::find_vm(vm, Default::default()).unwrap_or_else(|err| {
+        let (ram, _) = QemuProcess::find_vm(vm).unwrap_or_else(|err| {
             eprintln!("error: failed to find vm '{vm}': {err}");
             std::process::exit(1);
         });

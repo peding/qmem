@@ -18,6 +18,10 @@ impl Ram for DummyRam {
         self.size
     }
 
+    fn set_map_list(&mut self, _map_list: MappingList) {
+        panic!("should never be called");
+    }
+
     fn get_map_list(&self) -> &MappingList {
         panic!("should never be called");
     }

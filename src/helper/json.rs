@@ -50,7 +50,7 @@ trait SkipWhitespace {
 impl<I: Iterator<Item = Result<u8, std::io::Error>>> SkipWhitespace for Peekable<Enumerate<I>> {
     fn skip_whitespaces(&mut self) {
         while self.next_if(|(_, c)|
-                c.as_ref().is_ok_and(|c| [b' ', b'\t', b'\n'].contains(c))
+                c.as_ref().is_ok_and(|c| b" \t\n".contains(c))
             ).is_some() {};
     }
 

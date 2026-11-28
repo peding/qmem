@@ -155,11 +155,10 @@ impl TypeList {
     pub fn parse(pdb: &Pdb) -> Result<Self, Box<dyn std::error::Error>> {
         let stream = pdb.read_type_stream()?;
         let type_index_begin = stream.type_index_begin();
-        let mut type_index = type_index_begin.0;
 
         let mut type_list = Self::default();
 
-        for ty in stream.iter_type_records() {
+        for (type_index, ty) in (type_index_begin.0..).zip(stream.iter_type_records()) {
             debug!("T#0x{type_index:x} [{:04x}] {:?}", ty.kind.0, ty.kind);
 
             match ty.parse()? {
@@ -177,8 +176,6 @@ impl TypeList {
                 },
                 _ => (),
             }
-
-            type_index += 1;
         }
 
         Ok(type_list)

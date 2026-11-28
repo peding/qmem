@@ -30,7 +30,7 @@ impl Client {
     }
 
     pub fn pdb_folder(pdb_name: &str, guid: &str) -> String {
-        format!("../.data/{pdb_name}/{guid}/")
+        format!("{}/{pdb_name}/{guid}/", std::env::var("QMEM_DATA_DIR").as_deref().unwrap_or("../.data"))
     }
 
     pub fn download(pdb_path: &str, data: Vec<u8>) -> std::io::Result<()> {

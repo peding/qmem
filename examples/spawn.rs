@@ -11,7 +11,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>{
     }
     let pid = args[2].parse().expect("failed to parse pid arg");
 
-    let (ram, _) = QemuProcess::find_vm(&args[1], Default::default()).unwrap_or_else(|err| {
+    let (ram, _) = QemuProcess::find_vm(&args[1]).unwrap_or_else(|err| {
         eprintln!("error: failed to find vm: {err}");
         std::process::exit(1);
     });

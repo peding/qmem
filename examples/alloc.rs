@@ -10,7 +10,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>{
         std::process::exit(1);
     }
 
-    let Ok((ram, _)) = QemuProcess::find_vm(&args[1], Default::default()) else {
+    let Ok((ram, _)) = QemuProcess::find_vm(&args[1]) else {
         eprintln!("error: failed to find vm");
         std::process::exit(1);
     };

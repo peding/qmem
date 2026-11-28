@@ -2,7 +2,7 @@ use std::{fs::{self, ReadDir}, path::PathBuf, str::FromStr};
 
 use log::info;
 
-use crate::{helper::ram::RamWrapper, mem::{mapping::MappingList, ram::{cache::CacheRam, gdb::GdbRam, procfs::ProcFsRam, shm::ShmRam}}};
+use crate::{helper::ram::RamWrapper, mem::{mapping::MappingList, ram::{Ram, cache::CacheRam, gdb::GdbRam, procfs::ProcFsRam, shm::ShmRam}}};
 
 
 #[derive(Debug)]
@@ -12,21 +12,22 @@ pub struct QemuProcess {
     pub mem_path: Option<String>,
     pub exe_path: PathBuf,
     pub gdb_addr: Option<String>,
+    pub machine_type: Option<String>,
     pub args: Vec<String>,
 }
 
 impl QemuProcess {
-    pub fn find_vm(vm_str: &str, map_list: MappingList) -> Result<(RamWrapper, Option<Self>), std::io::Error> {
+    pub fn find_vm(vm_str: &str) -> Result<(RamWrapper, Option<Self>), std::io::Error> {
         if let Ok(pid) = vm_str.parse() {
             info!("loading qemu pid: {pid}");
             let process = Self::get_pid(pid)?;
-            let ram = Self::from_process(&process, map_list)?;
+            let ram = Self::from_process(&process)?;
             Ok((ram, Some(process)))
         } else if vm_str.starts_with("./") || vm_str.starts_with("../") || vm_str.starts_with("/") {
             info!("loading shm path: {vm_str}");
             Ok((
                 RamWrapper::Shm(
-                    ShmRam::from_path(vm_str, map_list)?
+                    ShmRam::from_path(vm_str)?
                 ),
                 None
             ))
@@ -41,21 +42,22 @@ impl QemuProcess {
         } else {
             info!("loading qemu guest name: {vm_str}");
             let process = Self::get_process(vm_str)?;
-            let ram = Self::from_process(&process, map_list)?;
+            let ram = Self::from_process(&process)?;
             Ok((ram, Some(process)))
         }
     }
 
-    pub fn from_process(process: &Self, map_list: MappingList) -> Result<RamWrapper, std::io::Error> {    
+    pub fn from_process(process: &Self) -> Result<RamWrapper, std::io::Error> {    
+        let map_list = process.get_mappings().unwrap_or_default();
         Ok(
             if let Some(mem_path) = &process.mem_path {
-                RamWrapper::Shm(
-                    ShmRam::from_path(mem_path, map_list)?
-                )
+                let mut ram = ShmRam::from_path(mem_path)?;
+                ram.set_map_list(map_list);
+                RamWrapper::Shm(ram)
             } else {
-                RamWrapper::ProcFs(
-                    ProcFsRam::from_process(process.pid, map_list)?
-                )
+                let mut ram = ProcFsRam::from_process(process.pid)?;
+                ram.set_map_list(map_list);
+                RamWrapper::ProcFs(ram)
             }
         )
     }
@@ -76,6 +78,21 @@ impl QemuProcess {
             .find(|p| p.pid == pid)
             .ok_or(std::io::ErrorKind::NotFound)?;
         Ok(process)
+    }
+
+    pub fn get_mappings(&self) -> Option<MappingList> {
+        match self.machine_type.as_deref() {
+            Some(name) => {
+                if name.starts_with("pc-q35") || name == "q35" {
+                    Some(MappingList::get_mappings_q35())
+                } else if name.starts_with("pc-i440fx") || name == "pc" {
+                    Some(MappingList::get_mappings_i440fx())
+                } else {
+                    None
+                }
+            },
+            _ => None,
+        }
     }
 }
 
@@ -117,6 +134,7 @@ impl Iterator for QemuProcessIterator {
             let mut vm_name = None;
             let mut mem_path = None;
             let mut gdb_addr = None;
+            let mut machine_type = None;
             
             let args = cmdline.map(String::from).collect::<Vec<String>>();
             for flag in &args {
@@ -139,6 +157,9 @@ impl Iterator for QemuProcessIterator {
                         "-gdb" => {
                             gdb_addr = arg.strip_prefix("tcp:").map(str::to_string);
                         },
+                        "-machine" => {
+                            machine_type = arg.split(",").next().map(str::to_string);
+                        },
                         _ => (),
                     }
                 }
@@ -150,6 +171,7 @@ impl Iterator for QemuProcessIterator {
                 mem_path,
                 exe_path: exe_path.clone(),
                 gdb_addr,
+                machine_type,
                 args,
             });
         }

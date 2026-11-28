@@ -492,7 +492,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>{
         println!("usage: {} <vm>", args[0]);
     }
 
-    let ram = match QemuProcess::find_vm(&args[1], Default::default()) {
+    let ram = match QemuProcess::find_vm(&args[1]) {
         Ok((ram, _)) => ram,
         Err(err) => {
             eprintln!("error: failed to find vm: {err}");

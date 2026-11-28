@@ -13,7 +13,7 @@ pub struct ShmRam {
 }
 
 impl ShmRam {
-    pub fn from_path(shm_path: &str, map_list: MappingList) -> Result<Self, std::io::Error> {
+    pub fn from_path(shm_path: &str) -> Result<Self, std::io::Error> {
         let c_path = {
             let mut v = shm_path.as_bytes().to_vec();
             v.push(0);
@@ -37,7 +37,7 @@ impl ShmRam {
 
         unsafe { close(shm) };
 
-        Ok(Self { ram_mmap, size, map_list })
+        Ok(Self { ram_mmap, size, map_list: Default::default() })
     }
 
     pub fn mmap(&self) -> *mut c_void {
@@ -48,6 +48,10 @@ impl ShmRam {
 impl Ram for ShmRam {
     fn size(&self) -> u64 {
         self.size
+    }
+
+    fn set_map_list(&mut self, map_list: MappingList) {
+        self.map_list = map_list;
     }
 
     fn get_map_list(&self) -> &MappingList {

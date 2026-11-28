@@ -31,6 +31,7 @@ impl WindowsKernel {
     pub fn from_scan<R: RamReader>(ram: &R) -> Result<(Self, Mmu<'_, R>), WinError> {
         let (dtb, entry_point) = scan_dtb(ram)?;
         info!("dtb: {dtb:x} entry_point: {entry_point:x?}");
+        let entry_point = entry_point.unwrap_or(KERNEL_RANGE.0);
 
         let mmu = Mmu::new(ram, dtb);
         let kernel = Self::from_mmu(&mmu, entry_point)?;

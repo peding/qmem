@@ -22,6 +22,10 @@ impl Ram for RamWrapper {
         wrap_call!(self, size)
     }
 
+    fn set_map_list(&mut self, map_list: crate::mem::mapping::MappingList) {
+        wrap_call!(self, set_map_list, map_list);
+    }
+
     fn get_map_list(&self) -> &crate::mem::mapping::MappingList {
         wrap_call!(self, get_map_list)
     }

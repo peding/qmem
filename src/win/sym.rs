@@ -107,7 +107,11 @@ pub struct Symbols {
 impl Symbols {
     pub fn from_pe<R: RamReader>(mmu: &Mmu<R>, pe: &Pe) -> Result<Self, WinError> {
         let code_view = &pe.get_debug_codeview(mmu)?;
-        let symbol_path = format!(".data/{}/{}/{}", code_view.pdb_path, code_view.guid, code_view.pdb_path.replace(".pdb", ".conf"));
+        let symbol_path = format!(
+            "{}/{}/{}/{}",
+            std::env::var("QMEM_DATA_DIR").as_deref().unwrap_or(".data"),
+            code_view.pdb_path, code_view.guid, code_view.pdb_path.replace(".pdb", ".conf")
+        );
 
         debug!("loading symbols: {symbol_path}");
         SymbolLoader::load(&symbol_path).map_err(|err| {

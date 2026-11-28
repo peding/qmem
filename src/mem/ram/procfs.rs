@@ -15,7 +15,7 @@ pub struct ProcFsRam {
 }
 
 impl ProcFsRam {
-    pub fn from_process(pid: u32, map_list: MappingList) -> Result<Self, std::io::Error> {
+    pub fn from_process(pid: u32) -> Result<Self, std::io::Error> {
         let file = File::open(format!("/proc/{pid}/maps"))?;
         let mut lines = BufReader::new(file).lines();
 
@@ -67,7 +67,7 @@ impl ProcFsRam {
             start,
             end,
             pos: Cell::new(0),
-            map_list
+            map_list: Default::default(),
         })
     }
 
@@ -101,6 +101,10 @@ impl ProcFsRam {
 impl Ram for ProcFsRam {
     fn size(&self) -> u64 {
         self.end - self.start
+    }
+
+    fn set_map_list(&mut self, map_list: MappingList) {
+        self.map_list = map_list;
     }
 
     fn get_map_list(&self) -> &MappingList {
